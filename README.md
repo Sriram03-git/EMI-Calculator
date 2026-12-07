@@ -6,6 +6,7 @@
 - `assets/css/variables.css` holds the original design tokens; `themes.css` holds dark-mode rules; `layout.css` holds page and navigation structure; `components.css` holds reusable UI; `responsive.css` holds media-query overrides; `main.css` imports them in cascade order.
 - `assets/js/state.js` defines shared application state. `utils.js` contains formatting, icons, and input helpers. `app.js` builds the existing view markup.
 - `assets/js/calculations/` contains EMI, amortization, prepayment, yearly-optimizer, special-calculation, and date-calculation logic.
+- `assets/js/calculations/rate-simulator.js` holds pure interest-rate/EMI simulator logic (rate ↔ EMI, history, pinned scenarios). `assets/js/ui/rate-simulator.js` renders the simulator inside the Interest Rate Info modal and applies a chosen EMI to the shared loan state. Both are classic scripts loaded immediately before `navigation.js`; simulator state (`rateSimState`, `RATE_SIM_CONFIG`) lives in `state.js`.
 - `assets/js/ui/` contains table, renderer, and modal behavior. `validation.js` owns loan-input validation; `navigation.js` wires views, sidebar navigation, and startup.
 
 ## Run locally

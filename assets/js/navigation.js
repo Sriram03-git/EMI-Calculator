@@ -35,6 +35,7 @@ $('reset').onclick=()=>{
   ['base','prin','emi','ten','extra','cy','cm','fc','lock','dm','dy','da','yn','ypc'].forEach(id=>{const e=$(id);e.value='';e.defaultValue=''});
   YA={};YDEF='';Object.keys(DUR).forEach(k=>delete DUR[k]);SPW={src:'',d:'',m:''};SPC=null;
   ['pre','part','yr','cust'].forEach(id=>{$(`on-${id}`).checked=false;sync(id)});['pim','piy'].forEach(id=>$(id).checked=false);document.querySelector('[name=yf][value="1"]').checked=true;sy();ST=null;$('err').textContent='';undim();render();$('base').focus();
+  if(typeof rateSimOnLoanRecalculated==='function')rateSimOnLoanRecalculated();
 };
 const SB=$('shell'),sbt=$('sbt');
 function setSB(c,save){SB.classList.toggle('collapsed',c);const t=c?'Expand sidebar':'Collapse sidebar';sbt.setAttribute('aria-expanded',!c);sbt.setAttribute('aria-label',t);sbt.title=t;if(save)try{localStorage.setItem('lc-sidebar',c?'1':'0')}catch(e){}}

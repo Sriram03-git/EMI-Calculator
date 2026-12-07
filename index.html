@@ -13,7 +13,7 @@
 <body>
 <div id="shell" class="shell min-h-screen">
   <aside class="side">
-    <div class="top"><div class="brand"><span class="rounded-xl p-2" style="background:var(--acc);color:var(--accfg)"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="bt">Loan Calculator</span></div><div class="tools"><button type="button" id="ib" class="sbt ibtn" aria-haspopup="dialog" aria-controls="im" aria-label="Show interest rate info" title="Interest rate info"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><button type="button" id="sbt" class="sbt dsk" aria-controls="nav" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></div>
+    <div class="top"><div class="brand"><span class="rounded-xl p-2" style="background:var(--acc);color:var(--accfg)"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="bt">Loan Calculator</span></div><div class="tools"><button type="button" id="ib" class="sbt ibtn rate-sim-info-btn" aria-haspopup="dialog" aria-controls="im" aria-label="Show interest rate info" title="Interest rate info"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><button type="button" id="sbt" class="sbt dsk" aria-controls="nav" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></div>
     <nav id="nav" aria-label="Calculation views"></nav>
   </aside>
   <main class="w-full max-w-5xl mx-auto p-4 pb-10 space-y-4">
@@ -34,7 +34,7 @@
 
 <div id="im" class="mdl" aria-hidden="true">
   <div class="mdl-bg" id="im-bg"></div>
-  <div class="mdl-card" role="dialog" aria-modal="true" aria-labelledby="im-h">
+  <div class="mdl-card rs-modal-scroll" role="dialog" aria-modal="true" aria-labelledby="im-h">
     <button type="button" id="im-x" class="sbt mdl-x" aria-label="Close interest rate info" title="Close"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <div class="mdl-b" id="im-body"></div>
     <div class="mdl-t" aria-hidden="true"><i id="im-bar"></i></div>
@@ -54,6 +54,8 @@
 <script src="assets/js/ui/renderers.js"></script>
 <script src="assets/js/ui/modals.js"></script>
 <script src="assets/js/validation.js"></script>
+<script src="assets/js/calculations/rate-simulator.js"></script>
+<script src="assets/js/ui/rate-simulator.js"></script>
 <script src="assets/js/navigation.js"></script>
 </body>
 </html>
