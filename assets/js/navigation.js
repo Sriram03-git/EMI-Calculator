@@ -35,6 +35,7 @@ $('reset').onclick=()=>{
   ['base','prin','emi','ten','extra','cy','cm','fc','lock','dm','dy','da','yn','ypc'].forEach(id=>{const e=$(id);e.value='';e.defaultValue=''});
   YA={};YDEF='';Object.keys(DUR).forEach(k=>delete DUR[k]);SPW={src:'',d:'',m:''};SPC=null;
   ['pre','part','yr','cust'].forEach(id=>{$(`on-${id}`).checked=false;sync(id)});['pim','piy'].forEach(id=>$(id).checked=false);document.querySelector('[name=yf][value="1"]').checked=true;sy();ST=null;$('err').textContent='';undim();render();$('base').focus();
+  if(typeof partChargeReset==='function'){partChargeReset();}
   if(typeof rateSimOnLoanRecalculated==='function')rateSimOnLoanRecalculated();
 };
 const SB=$('shell'),sbt=$('sbt');
@@ -42,3 +43,4 @@ function setSB(c,save){SB.classList.toggle('collapsed',c);const t=c?'Expand side
 sbt.onclick=()=>setSB(!SB.classList.contains('collapsed'),1);
 try{setSB(localStorage.getItem('lc-sidebar')==='1')}catch(e){}
 show('normal');run();
+if(typeof partChargeInit==='function'){partChargeInit();}

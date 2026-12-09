@@ -9,7 +9,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.05rem;white-space:nowrap}
 
-.sbt{display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;border:1px solid var(--bd);border-radius:.6rem;background:var(--inp);color:var(--muted);cursor:pointer}
+.sbt{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--bd);border-radius:.6rem;background:var(--inp);color:var(--muted);cursor:pointer}
 
 .nf{display:none}
 

@@ -43,3 +43,18 @@ const rateSimState = {
 };
 
 /* ===== RATE SIMULATOR STATE: END ===== */
+
+/* ===== PART-PAYMENT CHARGE STATE: BEGIN ===== */
+
+const PART_CHARGE_CONFIG = {
+  MIN: 0,
+  MAX: 99.99
+};
+
+const partPaymentChargeState = {
+  percent: 0,
+  raw: '',
+  valid: true
+};
+
+/* ===== PART-PAYMENT CHARGE STATE: END ===== */

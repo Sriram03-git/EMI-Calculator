@@ -17,7 +17,9 @@
 const RATE_SIM_SELECTORS = {
   mount: '[data-rate-sim-mount]',
   originalCards: '[data-rate-sim-original-cards]',
-  infoButton: '.rate-sim-info-btn'
+  infoButton: '.rate-sim-info-btn',
+  toggle: '[data-rate-sim-toggle]',
+  compactValue: '[data-rate-sim-compact]'
 };
 
 const RATE_SIM_ICONS = {
@@ -29,10 +31,13 @@ const RATE_SIM_ICONS = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   minus: '<path d="M5 12h14"/>',
-  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>'
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  chevronLeft: '<path d="m15 18-6-6 6-6"/>'
 };
 
 const rateSimUi = {
+  panelEl: null,
+  expanded: false,
   editStart: null,
   cancelEdit: false,
   invalid: false,
@@ -61,7 +66,7 @@ const rateSimAdapter = {
 function rateSimIcon(name) {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + RATE_SIM_ICONS[name] + '</svg>';
 }
-function rateSimRoot() { return document.querySelector('[data-rs-root]'); }
+function rateSimRoot() { return rateSimUi.panelEl; }
 function rateSimQ(root, name) { return root.querySelector('[data-rs="' + name + '"]'); }
 function rateSimInput(root, field) { return root.querySelector('[data-rs-input="' + field + '"]'); }
 function rateSimSetHint(message) {
@@ -103,7 +108,10 @@ function rateSimBuildPanelHtml() {
   const stepChips = RATE_SIM_CONFIG.STEP_OPTIONS.map(function (s) {
     return '<button type="button" class="rs-chip-btn" data-rs-action="set-step" data-rs-step="' + s + '" aria-pressed="false">' + s.toFixed(2) + '%</button>';
   }).join('');
-  return '<section class="rs-panel" data-rs-root aria-label="Interest rate simulator">' +
+  return '<div class="rs-sim" data-rs-root>' +
+    '<p class="rs-compact-note" data-rs="compact-note" role="status" hidden></p>' +
+    '<section class="rs-panel" data-rs="panel" aria-label="Interest rate simulator" hidden>' +
+    '<div class="rs-topbar"><span class="rs-topbar__title">Rate simulator</span><button type="button" class="rs-btn rs-btn--sm" data-rs-action="collapse" aria-label="Done editing, back to rates">' + rateSimIcon('chevronLeft') + '<span>Done</span></button></div>' +
     '<p class="rs-empty" data-rs="empty" hidden>Enter your loan details and press Calculate to use the simulator.</p>' +
     '<div class="rs-body" data-rs="body">' +
     '<div class="rs-topline" data-rs="topline" hidden><span class="rs-chip rs-chip--edited" data-rs="chip-edited" hidden>Edited</span><span class="rs-chip rs-chip--preview" data-rs="chip-preview" hidden>Not applied yet</span></div>' +
@@ -123,7 +131,7 @@ function rateSimBuildPanelHtml() {
     '<button type="button" class="rs-btn rs-btn--primary" data-rs-action="apply">' + rateSimIcon('check') + '<span data-rs="apply-label">Apply to all tabs</span></button></div></div>' +
     '<div class="rs-compare"><div class="rs-compare__title">Compare scenarios <span class="rs-muted">(pin up to ' + RATE_SIM_CONFIG.MAX_PINS + ')</span></div>' +
     '<div class="rs-table-wrap"><table class="rs-table"><thead><tr><th></th><th>Rate / mo</th><th>EMI</th><th>Total interest</th><th></th></tr></thead><tbody data-rs="compare-body"></tbody></table></div></div>' +
-    '</div></section>';
+    '</div></section></div>';
 }
 
 function rateSimBuildCompareRows() {
@@ -165,10 +173,12 @@ function rateSimSetDisabled(root, action, disabled) {
   if (btn) btn.disabled = !!disabled;
 }
 function rateSimSyncPanel() {
+  rateSimSyncCompactCards();
   const root = rateSimRoot();
   if (!root) return;
   const st = rateSimState;
   const ready = !!(st.baseline && st.draft);
+  rateSimUpdateCompactNote();
   rateSimQ(root, 'body').hidden = !ready;
   rateSimQ(root, 'empty').hidden = ready;
   if (!ready) return;
@@ -222,12 +232,98 @@ function rateSimSyncPanel() {
   }
 }
 
+function rateSimSyncCompactCards() {
+  const st = rateSimState;
+  const active = st.applied || st.baseline;
+  if (!active) return;
+  document.querySelectorAll(RATE_SIM_SELECTORS.compactValue).forEach(function (el) {
+    const kind = el.getAttribute('data-rate-sim-compact');
+    if (kind === 'monthly') el.textContent = active.monthlyRate.toFixed(RATE_SIM_CONFIG.RATE_DECIMALS_MONTHLY) + '%';
+    else if (kind === 'yearly') el.textContent = (active.monthlyRate * 12).toFixed(RATE_SIM_CONFIG.RATE_DECIMALS_YEARLY) + '%';
+  });
+}
+
+function rateSimUpdateCompactNote() {
+  const root = rateSimRoot();
+  if (!root) return;
+  const note = rateSimQ(root, 'compact-note');
+  if (!note) return;
+  const st = rateSimState;
+  let text = '';
+  if (!rateSimUi.expanded && st.baseline) {
+    if (rateSimIsDirty()) text = 'Unapplied changes in the simulator. Tap the pencil to review or apply.';
+    else if (rateSimIsModified()) text = 'Edited rate in use (original ' + st.baseline.monthlyRate.toFixed(RATE_SIM_CONFIG.RATE_DECIMALS_MONTHLY) + '% per month).';
+  }
+  note.textContent = text;
+  note.hidden = text === '';
+}
+
+function rateSimResetEditUi() {
+  const root = rateSimRoot();
+  if (root) {
+    root.querySelectorAll('input[data-rs-input][type="text"]').forEach(function (input) { input.setAttribute('readonly', ''); });
+    root.querySelectorAll('.rs-card').forEach(function (card) { card.classList.remove('is-editing', 'is-invalid'); });
+  }
+  rateSimUi.editStart = null;
+  rateSimUi.cancelEdit = false;
+  rateSimUi.invalid = false;
+  rateSimSetHint('');
+}
+
+function rateSimApplyViewMode() {
+  const expanded = rateSimUi.expanded;
+  const root = rateSimRoot();
+  if (root) {
+    const panel = rateSimQ(root, 'panel');
+    if (panel) panel.hidden = !expanded;
+  }
+  const originals = document.querySelector(RATE_SIM_SELECTORS.originalCards);
+  if (originals) originals.hidden = expanded;
+  document.querySelectorAll(RATE_SIM_SELECTORS.toggle).forEach(function (btn) {
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.setAttribute('aria-label', expanded ? 'Close rate editor' : 'Edit interest rate');
+    btn.setAttribute('title', expanded ? 'Close rate editor' : 'Edit interest rate');
+    btn.classList.toggle('is-open', expanded);
+  });
+  rateSimUpdateCompactNote();
+}
+
+function rateSimSetExpanded(expanded) {
+  rateSimBlurActive();
+  rateSimResetEditUi();
+  rateSimUi.expanded = !!expanded;
+  rateSimApplyViewMode();
+  rateSimSyncPanel();
+  const root = rateSimRoot();
+  const scroller = root && root.closest('.rs-modal-scroll');
+  if (scroller) scroller.scrollTop = 0;
+  if (rateSimUi.expanded) {
+    const done = root && root.querySelector('[data-rs-action="collapse"]');
+    if (done) done.focus({ preventScroll: true });
+  } else {
+    const toggle = document.querySelector(RATE_SIM_SELECTORS.toggle);
+    if (toggle) toggle.focus({ preventScroll: true });
+  }
+}
+
+function rateSimBindToggles() {
+  document.querySelectorAll(RATE_SIM_SELECTORS.toggle).forEach(function (btn) {
+    btn.hidden = false;
+    if (btn.getAttribute('data-rs-bound') === '1') return;
+    btn.setAttribute('data-rs-bound', '1');
+    btn.addEventListener('click', function () { rateSimSetExpanded(!rateSimUi.expanded); });
+  });
+}
+
 function rateSimUpdateModifiedIndicator() {
   const on = rateSimIsModified();
   document.documentElement.setAttribute('data-rate-modified', on ? 'true' : 'false');
   document.querySelectorAll(RATE_SIM_SELECTORS.infoButton).forEach(function (btn) {
     btn.classList.toggle('is-rate-modified', on);
     if (on) btn.setAttribute('title', 'Interest rate edited'); else btn.removeAttribute('title');
+  });
+  document.querySelectorAll(RATE_SIM_SELECTORS.toggle).forEach(function (btn) {
+    btn.classList.toggle('is-rate-modified', on);
   });
 }
 
@@ -274,7 +370,7 @@ function rateSimOnLoanRecalculated() {
   try {
     rateSimRefreshBaseline();
     const mount = document.querySelector(RATE_SIM_SELECTORS.mount);
-    if (mount && !mount.querySelector('[data-rs-root]')) rateSimMountPanel(mount);
+    if (mount && (!rateSimUi.panelEl || !mount.contains(rateSimUi.panelEl))) rateSimAttachPanel(mount);
     rateSimSyncPanel();
   } catch (err) { console.error('[rateSim]', err); }
 }
@@ -333,6 +429,7 @@ function rateSimOnClick(e) {
   const field = el.getAttribute('data-rs-field');
   const pinLabel = el.getAttribute('data-rs-pin');
   switch (action) {
+    case 'collapse': rateSimSetExpanded(false); break;
     case 'edit': rateSimBeginEdit(field); break;
     case 'step': rateSimStep(field, Number(el.getAttribute('data-rs-dir'))); break;
     case 'set-step': st.stepSize = Number(el.getAttribute('data-rs-step')); rateSimSyncPanel(); break;
@@ -443,21 +540,29 @@ function rateSimBindEvents(root) {
   root.addEventListener('keydown', rateSimOnKeyDown);
 }
 
+function rateSimAttachPanel(mount) {
+  if (!rateSimUi.panelEl) {
+    const holder = document.createElement('div');
+    holder.innerHTML = rateSimBuildPanelHtml().trim();
+    rateSimUi.panelEl = holder.firstElementChild;
+    rateSimBindEvents(rateSimUi.panelEl);
+    rateSimUi.compareSig = null;
+  }
+  if (rateSimUi.panelEl.parentNode !== mount) mount.appendChild(rateSimUi.panelEl);
+  rateSimBindToggles();
+  rateSimApplyViewMode();
+}
+
 function rateSimMountPanel(mount) {
-  mount.innerHTML = rateSimBuildPanelHtml();
-  rateSimBindEvents(mount.querySelector('[data-rs-root]'));
-  const originals = document.querySelector(RATE_SIM_SELECTORS.originalCards);
-  if (originals) originals.hidden = true;
-  rateSimUi.compareSig = null;
-  rateSimUi.editStart = null;
-  rateSimUi.cancelEdit = false;
-  rateSimUi.invalid = false;
+  rateSimAttachPanel(mount);
 }
 function rateSimMountIntoInfoModal(modalRoot) {
   const scope = modalRoot || document;
   const mount = scope.querySelector(RATE_SIM_SELECTORS.mount);
   if (!mount) throw new Error('rateSim: [data-rate-sim-mount] not found in the info modal');
   rateSimRefreshBaseline();
-  if (!mount.querySelector('[data-rs-root]')) rateSimMountPanel(mount);
+  rateSimUi.expanded = false;
+  rateSimAttachPanel(mount);
+  rateSimResetEditUi();
   rateSimSyncPanel();
 }

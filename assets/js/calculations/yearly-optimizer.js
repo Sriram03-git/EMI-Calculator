@@ -77,15 +77,29 @@ $('yy-w').addEventListener('click',e=>{
 /* one simulation of the yearly plan. xs[y-1][j] = amount of payment j+1 in loan year y.
    X = optional extra paid with every EMI (0 in the Yearly view; Pre-Close and Special use it).
    dMax = the monthly extra and the yearly part-payments are paid only in months 1..dMax (default: all months) */
-function yrSim(xs,fq,ch,X=0,dMax=Infinity){
+function yrSim(xs,fq,ch,X=0,dMax=Infinity,chargePct=0){
   const {P,E,r,int:si}=ST,MS=Array.from({length:fq},(_,j)=>Math.floor(j*12/fq)+1),A=[];let b=P;
   for(let m=1;b>.005&&m<=1200;m++){
-    const i=b*r,yi=Math.floor((m-1)/12),mi=(m-1)%12+1,Xm=m<=dMax?X:0;let p=E+Xm-i,pay=E,mx=Xm;
-    if(p>=b-.005){p=b;const t=b+i;if(Xm>0){pay=Math.min(E,t);mx=t-pay}else{pay=t;mx=0}}
-    b-=p;let ex=0,fee=0,sl=0;
+    const i=b*r,yi=Math.floor((m-1)/12),mi=(m-1)%12+1,Xm=m<=dMax?X:0;
+    let p,pay,mx=Xm,mfee=0;
+    if(partChargeSanitize(chargePct)>0){
+      pay=Math.min(E,b+i);
+      p=pay-i;
+      b-=p;
+      if(Xm>0&&b>.005){
+        const monthly=partChargeApplyExtra(b,Xm,chargePct);
+        mx=monthly.gross;mfee=monthly.fee;b-=monthly.net;p+=monthly.net;
+        pay+=monthly.gross;
+      }
+    }else{
+      p=E+Xm-i,pay=E;
+      if(p>=b-.005){p=b;const t=b+i;if(Xm>0){pay=Math.min(E,t);mx=t-pay}else{pay=t;mx=0}}
+      b-=p;
+    }
+    let ex=0,fee=0,sl=0;
     const j=MS.indexOf(mi),x=(j>=0&&m<=dMax)?((xs[yi]||[])[j]||0):0;
     if(x>0&&b>.005){ex=Math.min(x,b);fee=ex*ch/100;b-=ex;sl=j+1}
-    b=Math.max(0,b);A.push({m,y:yi+1,pay,mx,ex,fee,sl,i,p,c:b,sp:P-b});
+    b=Math.max(0,b);A.push({m,y:yi+1,pay,mx,mfee,ex,fee,sl,i,p,c:b,sp:P-b});
   }
   const ia=sum(A,'i'),fees=sum(A,'fee');
   return{A,len:A.length,ia,fees,exs:sum(A,'ex'),cnt:A.filter(a=>a.ex>0).length,gross:si-ia,net:si-ia-fees,xs,fq,ch,MS,si};

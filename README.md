@@ -8,6 +8,7 @@
 - `assets/js/calculations/` contains EMI, amortization, prepayment, yearly-optimizer, special-calculation, and date-calculation logic.
 - `assets/js/calculations/rate-simulator.js` holds pure interest-rate/EMI simulator logic (rate ↔ EMI, history, pinned scenarios). `assets/js/ui/rate-simulator.js` renders the simulator inside the Interest Rate Info modal and applies a chosen EMI to the shared loan state. Both are classic scripts loaded immediately before `navigation.js`; simulator state (`rateSimState`, `RATE_SIM_CONFIG`) lives in `state.js`.
 - `assets/js/ui/` contains table, renderer, and modal behavior. `validation.js` owns loan-input validation; `navigation.js` wires views, sidebar navigation, and startup.
+- The Interest Rate Info modal opens in compact view; the pencil button expands the mounted simulator from `ui/rate-simulator.js`. Part-payment charge state and pure helpers live in `state.js` and `calculations/prepayment.js`, while `ui/renderers.js` wires the input and breakdowns with an explicit `chargePct` parameter.
 
 ## Run locally
 

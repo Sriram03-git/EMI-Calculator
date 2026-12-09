@@ -3,7 +3,7 @@
 
 .lbl{font-size:.78rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.3rem}
 
-.inp{width:100%;background:var(--inp);color:var(--text);border:1px solid var(--bd);border-radius:.6rem;padding:.6rem .7rem;font:inherit;font-size:16px}
+.inp{width:100%;min-height:40px;background:var(--inp);color:var(--text);border:1px solid var(--bd);border-radius:.6rem;padding:.6rem .7rem;font:inherit;font-size:16px}
 
 .inp:focus,.btn:focus-visible,.btn2:focus-visible,.nv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
@@ -101,11 +101,11 @@ tfoot td{font-weight:700;background:var(--inp);position:sticky;bottom:0}
 .bdg.a{background:var(--abg);color:var(--a)}
 .bdg.r{background:var(--rbg);color:var(--r)}
 
-.sw{position:relative;flex:none;width:3rem;height:1.75rem}
+.sw{position:relative;flex:none;width:3rem;height:40px}
 
 .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
 
-.sw i{position:absolute;inset:0;border-radius:999px;background:var(--muted);transition:background .15s}
+.sw i{position:absolute;top:50%;right:0;bottom:auto;left:0;height:1.75rem;transform:translateY(-50%);border-radius:999px;background:var(--muted);transition:background .15s}
 
 .sw i::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.35rem;height:1.35rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
 
@@ -115,7 +115,7 @@ tfoot td{font-weight:700;background:var(--inp);position:sticky;bottom:0}
 
 .sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
 
-.lnk{color:var(--acc);font:inherit;font-size:.78rem;font-weight:700;background:none;border:0;padding:.25rem;cursor:pointer;text-decoration:underline}
+.lnk{min-height:40px;color:var(--acc);font:inherit;font-size:.78rem;font-weight:700;background:none;border:0;padding:.25rem;cursor:pointer;text-decoration:underline}
 
 /* rupee inputs + manual */
 .use{background:color-mix(in srgb,var(--acc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--bd));border-radius:.8rem;padding:.8rem .9rem;margin-top:.5rem}
@@ -358,6 +358,41 @@ tfoot td{font-weight:700;background:var(--inp);position:sticky;bottom:0}
 .yyn:empty{display:none}
 
 .inp:disabled{cursor:not-allowed}
+
+/* Collapsible simulator and part-payment charge */
+.rs-sim{display:block}
+.rs-panel[hidden],.rs-compact-note[hidden],.rs-edit-toggle[hidden]{display:none!important}
+.rs-compact-note{margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:.8rem;line-height:1.35;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:var(--rs-orange)}
+.rs-edit-toggle{position:absolute;top:.6rem;right:3.1rem;z-index:2;flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:12px;cursor:pointer;touch-action:manipulation;color:var(--rs-accent);background:var(--card);border:1px solid var(--rs-border)}
+.rs-edit-toggle svg{width:18px;height:18px}
+.rs-edit-toggle:active{background:rgba(34,211,238,.15)}
+.rs-edit-toggle.is-open{background:var(--rs-accent);color:var(--rs-on-accent);border-color:transparent}
+.rs-edit-toggle.is-rate-modified::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:var(--rs-orange);box-shadow:0 0 0 2px var(--rs-surface)}
+.rs-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.rs-topbar__title{font-size:.95rem;font-weight:700}
+.rs-btn--sm{min-height:40px;padding:0 12px}
+
+.rs-icon-btn{width:40px;height:40px}
+.rs-chip-btn{min-height:40px;min-width:40px}
+.rs-mini-btn{min-height:40px;min-width:40px}
+.rs-slider{height:40px}
+
+:root{--pc-surface:var(--card-bg-2,var(--inp));--pc-border:var(--border-color,var(--bd));--pc-text:var(--text-primary,var(--text));--pc-muted:var(--text-muted,var(--muted));--pc-good:var(--success,var(--g));--pc-warn:var(--warning,var(--a));--pc-bad:#f87171}
+.pc-breakdown[hidden],.pc-preclose[hidden]{display:none!important}
+.pc-breakdown,.pc-preclose{margin-top:12px;padding:12px;background:var(--pc-surface);border:1px solid var(--pc-border);border-radius:14px;color:var(--pc-text)}
+.pc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0;font-size:.9rem}
+.pc-row span{color:var(--pc-muted)}
+.pc-row strong{font-weight:700;white-space:nowrap}
+.pc-row--net{margin-top:4px;padding-top:8px;border-top:1px solid var(--pc-border);font-size:1rem}
+.pc-row--net span{color:var(--pc-text);font-weight:600}
+.pc-pos{color:var(--pc-good)}
+.pc-neg{color:var(--pc-warn)}
+.pc-warn{margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:.85rem;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:var(--pc-warn)}
+.pc-note{margin:8px 0 0;font-size:.78rem;color:var(--pc-muted)}
+.pc-hint{margin:6px 0 0;font-size:.8rem;color:var(--pc-muted)}
+.pc-hint:empty{display:none}
+.pc-error{margin:6px 0 0;font-size:.8rem;color:var(--pc-bad)}
+.pc-error[hidden]{display:none!important}
 
 /* duration-wise interest & principal: long rupee amounts wrap instead of overflowing the two side-by-side cards */
 .dur-o .kpi{min-width:0}
